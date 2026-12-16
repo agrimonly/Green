@@ -213,17 +213,17 @@ export default function Home() {
   const [manifestFilter, setManifestFilter] = useState<string>("All");
 
   // Interactive Multi-Year Calendar States
-  const nowObj = new Date();
-  const [calMonth, setCalMonth] = useState<number>(nowObj.getMonth());
-  const [calYear, setCalYear] = useState<number>(nowObj.getFullYear());
-  const [selectedDay, setSelectedDay] = useState<number>(nowObj.getDate());
+  const [todayParts, setTodayParts] = useState<{ year: number; month: number; day: number }>({
+    year: 2026,
+    month: 0,
+    day: 1,
+  });
+  const [calMonth, setCalMonth] = useState<number>(0);
+  const [calYear, setCalYear] = useState<number>(2026);
+  const [selectedDay, setSelectedDay] = useState<number>(1);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([]);
   const [milestoneTitle, setMilestoneTitle] = useState("");
-  const [milestoneDate, setMilestoneDate] = useState(
-    `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, "0")}-${String(
-      nowObj.getDate()
-    ).padStart(2, "0")}`
-  );
+  const [milestoneDate, setMilestoneDate] = useState("2026-01-01");
   const [milestoneRepeatYearly, setMilestoneRepeatYearly] = useState<boolean>(true);
 
   // 4-Digit Privacy PIN Lock States
@@ -354,6 +354,16 @@ export default function Home() {
         setIsLocked(true);
       }
     }
+
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const curDay = now.getDate();
+    setTodayParts({ year: curYear, month: curMonth, day: curDay });
+    setCalYear(curYear);
+    setCalMonth(curMonth);
+    setSelectedDay(curDay);
+    setMilestoneDate(`${curYear}-${String(curMonth + 1).padStart(2, "0")}-${String(curDay).padStart(2, "0")}`);
 
     const params = new URLSearchParams(window.location.search);
     const codeFromUrl = params.get("code");
@@ -893,7 +903,7 @@ export default function Home() {
   };
 
   const getNextUpcomingMilestone = () => {
-    const today = new Date();
+    const today = new Date(todayParts.year, todayParts.month, todayParts.day);
     const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     let best: { label: string; daysLeft: number; dateStr: string } | null = null;
 
@@ -1802,9 +1812,9 @@ export default function Home() {
                       const dayEvents = monthOccurrences.filter((o) => o.day === dayNum);
                       const isSelected = selectedDay === dayNum;
                       const isToday =
-                        dayNum === nowObj.getDate() &&
-                        calMonth === nowObj.getMonth() &&
-                        calYear === nowObj.getFullYear();
+                        dayNum === todayParts.day &&
+                        calMonth === todayParts.month &&
+                        calYear === todayParts.year;
 
                       return (
                         <button
